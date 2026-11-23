@@ -13,10 +13,12 @@ public class LootRoomScript : InteractableOject
     private Item_DataScript[][] pools;
 
     private Item_DataScript replacingItem;
-    private List<Item_DataScript> items;
+    private List<Item_DataScript> items = new List<Item_DataScript>();
 
     private PlayerController player;
     private PlayerInventory inventory;
+
+    private bool interacted;
 
     private void Awake()
     {
@@ -25,6 +27,8 @@ public class LootRoomScript : InteractableOject
 
     public override void Interact(PlayerController _player)
     {
+        if (interacted) return;
+
         player = _player;
         inventory = player.playerInventory;
         inventory.activeLootScript = this;
@@ -35,20 +39,25 @@ public class LootRoomScript : InteractableOject
         player.ControllingData.Player.Get().SetActive(false);
         Cursor.lockState = CursorLockMode.None;
 
-        items = new List<Item_DataScript>();
+        if (items.Count == 0)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                Item_DataScript item = RollItem();
+                items.Add(item);
+            }
+        }
 
         for (int i = 0; i < 3; i++)
         {
-            Item_DataScript item = RollItem();
-            items.Add(item);
-            if (item == null) continue;
+            if (items[i] == null) continue;
 
-            if (item.icon != null)
-                inventory.chooseItemSlots[i].transform.GetChild(0).GetChild(0).GetComponent<Image>().sprite = item.icon;
+            if (items[i].icon != null)
+                inventory.chooseItemSlots[i].transform.GetChild(0).GetChild(0).GetComponent<Image>().sprite = items[i].icon;
 
-            inventory.chooseItemSlots[i].transform.GetChild(1).GetComponent<TextMeshProUGUI>().text = item.itemName;
+            inventory.chooseItemSlots[i].transform.GetChild(1).GetComponent<TextMeshProUGUI>().text = items[i].itemName;
 
-            inventory.chooseItemSlots[i].transform.GetChild(0).GetChild(1).GetChild(0).GetComponent<TextMeshProUGUI>().text = item.description;
+            inventory.chooseItemSlots[i].transform.GetChild(0).GetChild(1).GetChild(0).GetComponent<TextMeshProUGUI>().text = items[i].description;
         }
     }
 
@@ -161,6 +170,8 @@ public class LootRoomScript : InteractableOject
         inventory.replacePanel.SetActive(false);
 
         replacingItem = null;
+
+        interacted = true;
 
         Cursor.lockState = CursorLockMode.Locked;
         player.ControllingData.Player.Get().SetActive(true);

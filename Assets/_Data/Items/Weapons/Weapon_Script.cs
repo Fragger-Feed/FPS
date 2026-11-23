@@ -13,6 +13,7 @@ public abstract class WeaponScript : MonoBehaviour
     public bool didHit;
     public bool didParry;
     public bool IsInActiveWindow => Time.time < hittingTimer;
+    public bool isDeletable;
 
     public float hittingTimer;
     public float lastHitTime;

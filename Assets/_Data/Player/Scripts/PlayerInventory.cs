@@ -115,6 +115,14 @@ public class PlayerInventory : MonoBehaviour
         // Open Inverntory
         if (PlayerController.ControllingData.Player.Inventory.WasPressedThisFrame() || PlayerController.ControllingData.Inventory.Inventory.WasPressedThisFrame())
         {
+            if (lootCanvas.activeSelf)
+            {
+                lootCanvas.SetActive(false);
+                Cursor.lockState = CursorLockMode.Locked;
+                PlayerController.ControllingData.Player.Get().SetActive(true);
+                return;
+            }
+
             inInventory = !inInventory;
             UpdateInventory();
             PlayerController.ControllingData.Player.Get().SetActive(!inInventory);
