@@ -12,25 +12,11 @@ public class LootRoomScript : InteractableOject
 
     private Item_DataScript[][] pools;
 
-    [SerializeField] private GameObject canvas;
-
-    [Header("Choose")]
-    [SerializeField] private GameObject choosePanel;
-
-    [SerializeField] private GameObject[] chooseItemSlots;
-
-    [Header("Replace")]
-    [SerializeField] private GameObject replacePanel;
-
-    [SerializeField] private GameObject[] itemCategory;
-    [SerializeField] private GameObject[] equipedWeaponsSlots;
-    [SerializeField] private GameObject[] equipedActiveItemSlots;
-    [SerializeField] private GameObject replacingObject;
-
     private Item_DataScript replacingItem;
     private List<Item_DataScript> items;
 
     private PlayerController player;
+    private PlayerInventory inventory;
 
     private void Awake()
     {
@@ -40,9 +26,11 @@ public class LootRoomScript : InteractableOject
     public override void Interact(PlayerController _player)
     {
         player = _player;
-        canvas.SetActive(true);
-        choosePanel.SetActive(true);
-        replacePanel.SetActive(false);
+        inventory = player.playerInventory;
+        inventory.activeLootScript = this;
+        inventory.lootCanvas.SetActive(true);
+        inventory.choosePanel.SetActive(true);
+        inventory.replacePanel.SetActive(false);
 
         player.ControllingData.Player.Get().SetActive(false);
         Cursor.lockState = CursorLockMode.None;
@@ -56,44 +44,49 @@ public class LootRoomScript : InteractableOject
             if (item == null) continue;
 
             if (item.icon != null)
-                chooseItemSlots[i].transform.GetChild(0).GetChild(0).GetComponent<Image>().sprite = item.icon;
+                inventory.chooseItemSlots[i].transform.GetChild(0).GetChild(0).GetComponent<Image>().sprite = item.icon;
 
-            chooseItemSlots[i].transform.GetChild(1).GetComponent<TextMeshProUGUI>().text = item.itemName;
+            inventory.chooseItemSlots[i].transform.GetChild(1).GetComponent<TextMeshProUGUI>().text = item.itemName;
 
-            chooseItemSlots[i].transform.GetChild(0).GetChild(1).GetChild(0).GetComponent<TextMeshProUGUI>().text = item.description;
+            inventory.chooseItemSlots[i].transform.GetChild(0).GetChild(1).GetChild(0).GetComponent<TextMeshProUGUI>().text = item.description;
         }
     }
 
     public void OnItemSelection(GameObject slot)
     {
-        Item_DataScript item = items[Array.IndexOf(chooseItemSlots, slot)];
-        PlayerInventory inventory = player.playerInventory;
+        Item_DataScript item = items[Array.IndexOf(inventory.chooseItemSlots, slot)];
         Inventory_Data inventoryData = inventory.InventoryData;
         if (item is Weapon_DataScript weapon)
         {
+            bool full = true;
             for (int i = 0; i < inventoryData.WeaponsList.Count; i++)
             {
                 if (inventoryData.WeaponsList[i] == null)
                 {
                     inventoryData.WeaponsList[i] = weapon;
                     UpdateAndDissableAll();
+                    full = false;
                     break;
                 }
             }
-            Replace(weapon);
+            if (full)
+                Replace(weapon);
         }
         else if (item is ActiveItem_DataScript active)
         {
+            bool full = true;
             for (int i = 0; i < inventoryData.ActiveItemsList.Count; i++)
             {
                 if (inventoryData.ActiveItemsList[i] == null)
                 {
                     inventoryData.ActiveItemsList[i] = active;
                     UpdateAndDissableAll();
+                    full = false;
                     break;
                 }
             }
-            Replace(active);
+            if (full)
+                Replace(active);
         }
         else if (item is PassiveItem_DataScript passive)
         {
@@ -104,33 +97,33 @@ public class LootRoomScript : InteractableOject
 
     private void Replace(Item_DataScript item)
     {
-        replacePanel.SetActive(true);
-        choosePanel.SetActive(false);
+        inventory.replacePanel.SetActive(true);
+        inventory.choosePanel.SetActive(false);
         replacingItem = item;
 
         if (item is Weapon_DataScript weapon)
         {
-            itemCategory[0].SetActive(true);
-            itemCategory[1].SetActive(false);
+            inventory.itemCategory[0].SetActive(true);
+            inventory.itemCategory[1].SetActive(false);
 
-            for (int i = 0; i < equipedWeaponsSlots.Length; i++)
+            for (int i = 0; i < inventory.equipedWeaponsSlots.Length; i++)
             {
                 if (player.playerInventory.InventoryData.WeaponsList[i].icon != null)
-                    equipedWeaponsSlots[i].transform.GetChild(0).GetComponent<Image>().sprite = player.playerInventory.InventoryData.WeaponsList[i].icon;
+                    inventory.equipedWeaponsSlots[i].transform.GetChild(0).GetComponent<Image>().sprite = player.playerInventory.InventoryData.WeaponsList[i].icon;
             }
         }
         else if (item is ActiveItem_DataScript active)
         {
-            itemCategory[0].SetActive(false);
-            itemCategory[1].SetActive(true);
-            for (int i = 0; i < equipedActiveItemSlots.Length; i++)
+            inventory.itemCategory[0].SetActive(false);
+            inventory.itemCategory[1].SetActive(true);
+            for (int i = 0; i < inventory.equipedActiveItemSlots.Length; i++)
             {
                 if (player.playerInventory.InventoryData.ActiveItemsList[i].icon != null)
-                    equipedActiveItemSlots[i].transform.GetChild(0).GetComponent<Image>().sprite = player.playerInventory.InventoryData.ActiveItemsList[i].icon;
+                    inventory.equipedActiveItemSlots[i].transform.GetChild(0).GetComponent<Image>().sprite = player.playerInventory.InventoryData.ActiveItemsList[i].icon;
             }
         }
         if (item.icon != null)
-            replacingObject.transform.GetChild(0).GetChild(0).GetComponent<Image>().sprite = item.icon;
+            inventory.replacingObject.transform.GetChild(0).GetChild(0).GetComponent<Image>().sprite = item.icon;
     }
 
     public void OnChooseHover(Animator anim)
@@ -145,32 +138,32 @@ public class LootRoomScript : InteractableOject
 
     public void OnReplaceHover(GameObject obj)
     {
-        replacingObject.transform.position = new Vector3(replacingObject.transform.position.x, obj.transform.position.y, replacingObject.transform.position.z);
+        inventory.replacingObject.transform.position = new Vector3(inventory.replacingObject.transform.position.x, obj.transform.position.y, inventory.replacingObject.transform.position.z);
     }
 
     public void OnReplace(GameObject obj)
     {
         if (replacingItem is Weapon_DataScript weapon)
         {
-            player.playerInventory.InventoryData.WeaponsList[Array.IndexOf(equipedWeaponsSlots, obj)] = weapon;
+            player.playerInventory.InventoryData.WeaponsList[Array.IndexOf(inventory.equipedWeaponsSlots, obj)] = weapon;
         }
         else if (replacingItem is ActiveItem_DataScript activeItem)
         {
-            player.playerInventory.InventoryData.ActiveItemsList[Array.IndexOf(equipedActiveItemSlots, obj)] = activeItem;
+            player.playerInventory.InventoryData.ActiveItemsList[Array.IndexOf(inventory.equipedActiveItemSlots, obj)] = activeItem;
         }
         UpdateAndDissableAll();
     }
 
     private void UpdateAndDissableAll()
     {
-        canvas.SetActive(false);
-        choosePanel.SetActive(false);
-        replacePanel.SetActive(false);
+        inventory.lootCanvas.SetActive(false);
+        inventory.choosePanel.SetActive(false);
+        inventory.replacePanel.SetActive(false);
 
         replacingItem = null;
 
         Cursor.lockState = CursorLockMode.Locked;
-        player.ControllingData.Player.Get().SetActive(player);
+        player.ControllingData.Player.Get().SetActive(true);
 
         player.playerInventory.UpdateSlots();
         player.playerInventory.UpdateWeapon();

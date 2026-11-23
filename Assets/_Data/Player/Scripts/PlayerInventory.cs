@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -54,10 +56,28 @@ public class PlayerInventory : MonoBehaviour
 
     private ActiveItem_DataScript movingItem;
 
-    private List<GameObject> spawnedPassiveSlots;
+    private List<GameObject> spawnedPassiveSlots = new List<GameObject>();
 
     private int indexOfTheMovingItem;
     private bool isWeapon;
+
+    // Loot room stuff
+
+    [Header("Loot room")]
+    [SerializeField] public GameObject lootCanvas;
+
+    [SerializeField] public GameObject choosePanel;
+
+    [SerializeField] public GameObject[] chooseItemSlots;
+
+    [SerializeField] public GameObject replacePanel;
+
+    [SerializeField] public GameObject[] itemCategory;
+    [SerializeField] public GameObject[] equipedWeaponsSlots;
+    [SerializeField] public GameObject[] equipedActiveItemSlots;
+    [SerializeField] public GameObject replacingObject;
+
+    public LootRoomScript activeLootScript;
 
     // === START ===
     private void Start()
@@ -144,12 +164,12 @@ public class PlayerInventory : MonoBehaviour
                 if (InventoryData.WeaponsList[i] != null)
                 {
                     image.sprite = InventoryData.WeaponsList[i].activeIcon;
-                    image.color = new Color(255, 255, 255, 1);
+                    image.color = new UnityEngine.Color(255, 255, 255, 1);
                 }
                 else
                 {
                     image.sprite = null;
-                    image.color = new Color(255, 255, 255, 0);
+                    image.color = new UnityEngine.Color(255, 255, 255, 0);
                 }
             }
             else
@@ -158,20 +178,51 @@ public class PlayerInventory : MonoBehaviour
                 if (InventoryData.WeaponsList[i] != null)
                 {
                     image.sprite = InventoryData.WeaponsList[i].icon;
-                    image.color = new Color(255, 255, 255, 1);
+                    image.color = new UnityEngine.Color(255, 255, 255, 1);
                 }
                 else
                 {
                     image.sprite = null;
-                    image.color = new Color(255, 255, 255, 0);
+                    image.color = new UnityEngine.Color(255, 255, 255, 0);
                 }
             }
         }
     }
 
-    public void onHoverEnter(GameObject gc)
+    public void OnHoverEnter(GameObject gc)
     {
-        Weapon_DataScript hoveredItem = null;
+        Item_DataScript hoveredItem = null;
+
+        int weaponIndex = Array.IndexOf(inventoryWeaponSlots, gc);
+        if (weaponIndex != -1)
+        {
+            hoveredItem = InventoryData.WeaponsList[weaponIndex];
+        }
+
+        if (hoveredItem == null)
+        {
+            int activeIndex = Array.IndexOf(inventoryActiveItemSlotsUI, gc);
+            if (activeIndex != -1)
+            {
+                hoveredItem = InventoryData.ActiveItemsList[activeIndex];
+            }
+        }
+
+        if (hoveredItem == null)
+        {
+            int passiveIndex = spawnedPassiveSlots.IndexOf(gc);
+            if (passiveIndex != -1)
+            {
+                hoveredItem = InventoryData.PassiveItemList[passiveIndex];
+            }
+        }
+
+        description.text = hoveredItem != null ? hoveredItem.description : "";
+    }
+
+    public void OnHoverExit()
+    {
+        description.text = "";
     }
 
     public void HandleMouseDown()
@@ -202,7 +253,7 @@ public class PlayerInventory : MonoBehaviour
                 else
                     InventoryData.ActiveItemsList[i] = null;
                 cursorImage.sprite = isWeapon ? movingWeapon.icon : movingItem.icon;
-                cursorImage.color = new Color(255, 255, 255, 1);
+                cursorImage.color = new UnityEngine.Color(255, 255, 255, 1);
                 UpdateInventory();
                 UpdateSlots();
             }
@@ -250,7 +301,7 @@ public class PlayerInventory : MonoBehaviour
         UpdateSlots();
         UpdateActiveItemSlots();
         if (isWeapon && indexOfTheMovingItem == InventoryData.CurrentWeaponSlot) UpdateWeapon();
-        cursorImage.color = new Color(255, 255, 255, 0);
+        cursorImage.color = new UnityEngine.Color(255, 255, 255, 0);
         cursorImage.sprite = null;
         movingWeapon = null;
         movingItem = null;
@@ -268,12 +319,12 @@ public class PlayerInventory : MonoBehaviour
             if (InventoryData.WeaponsList[i] != null)
             {
                 image.sprite = InventoryData.WeaponsList[i].icon;
-                image.color = new Color(255, 255, 255, 1);
+                image.color = new UnityEngine.Color(255, 255, 255, 1);
             }
             else
             {
                 image.sprite = null;
-                image.color = new Color(255, 255, 255, 0);
+                image.color = new UnityEngine.Color(255, 255, 255, 0);
             }
         }
         // Active slots
@@ -284,12 +335,12 @@ public class PlayerInventory : MonoBehaviour
             if (InventoryData.ActiveItemsList[i] != null)
             {
                 image.sprite = InventoryData.ActiveItemsList[i].icon;
-                image.color = new Color(255, 255, 255, 1);
+                image.color = new UnityEngine.Color(255, 255, 255, 1);
             }
             else
             {
                 image.sprite = null;
-                image.color = new Color(255, 255, 255, 0);
+                image.color = new UnityEngine.Color(255, 255, 255, 0);
             }
         }
         // Passive slots
@@ -303,6 +354,10 @@ public class PlayerInventory : MonoBehaviour
 
             Image image = slot.transform.GetChild(0).GetChild(0).GetComponent<Image>();
             image.sprite = InventoryData.PassiveItemList[i].icon;
+
+            EventTrigger trigger = slot.AddComponent<EventTrigger>();
+            AddTrigger(trigger, EventTriggerType.PointerEnter, () => OnHoverEnter(slot));
+            AddTrigger(trigger, EventTriggerType.PointerExit, OnHoverExit);
         }
     }
 
@@ -340,7 +395,7 @@ public class PlayerInventory : MonoBehaviour
             if (newItem != null)
             {
                 image.sprite = newItem.icon;
-                image.color = new Color(1, 1, 1, 1);
+                image.color = new UnityEngine.Color(1, 1, 1, 1);
 
                 if (currentItem != null)
                     Destroy(currentItem.gameObject);
@@ -351,7 +406,7 @@ public class PlayerInventory : MonoBehaviour
             else
             {
                 image.sprite = null;
-                image.color = new Color(1, 1, 1, 0);
+                image.color = new UnityEngine.Color(1, 1, 1, 0);
 
                 if (currentItem != null)
                     Destroy(currentItem.gameObject);
@@ -359,6 +414,38 @@ public class PlayerInventory : MonoBehaviour
                 pastItem[i] = null;
             }
         }
+    }
+
+    public void IHateVideoGames(GameObject slot)
+    {
+        activeLootScript.OnItemSelection(slot);
+    }
+
+    public void AndMakingThem(GameObject slot)
+    {
+        activeLootScript.OnReplace(slot);
+    }
+
+    public void OnChooseHover(Animator anim)
+    {
+        activeLootScript.OnChooseHover(anim);
+    }
+
+    public void OnChooseHoverExit(Animator anim)
+    {
+        activeLootScript.OnChooseHoverExit(anim);
+    }
+
+    public void OnReplaceHover(GameObject obj)
+    {
+        activeLootScript.OnReplaceHover(obj);
+    }
+
+    private void AddTrigger(EventTrigger trigger, EventTriggerType type, System.Action action)
+    {
+        EventTrigger.Entry entry = new EventTrigger.Entry { eventID = type };
+        entry.callback.AddListener(_ => action());
+        trigger.triggers.Add(entry);
     }
 }
 
@@ -370,61 +457,3 @@ public static class InputExtensions
         else map.Disable();
     }
 }
-
-/*
-
-private List<GameObject> spawnedPassiveSlots = new List<GameObject>();
-
-// Passive slots
-foreach (Transform child in passiveItemUIParent.transform) Destroy(child.gameObject);
-spawnedPassiveSlots.Clear();
-
-for (int i = 0; i < InventoryData.PassiveItemList.Count; i++)
-{
-    GameObject slot = Instantiate(passiveItemUIPrefab, passiveItemUIParent.transform);
-    spawnedPassiveSlots.Add(slot); // Track the instantiated slot
-    Image image = slot.transform.GetChild(0).GetChild(0).GetComponent<Image>();
-    image.sprite = InventoryData.PassiveItemList[i].icon;
-}
-
-public void onHoverEnter(GameObject gc)
-{
-    Item_DataScript hoveredItem = null;
-
-    // 1. Check Weapon Slots
-    int weaponIndex = Array.IndexOf(inventoryWeaponSlots, gc);
-    if (weaponIndex != -1)
-    {
-        hoveredItem = InventoryData.WeaponsList[weaponIndex];
-    }
-
-    // 2. Check Active Item Slots
-    if (hoveredItem == null)
-    {
-        int activeIndex = Array.IndexOf(inventoryActiveItemSlotsUI, gc);
-        if (activeIndex != -1)
-        {
-            hoveredItem = InventoryData.ActiveItemsList[activeIndex];
-        }
-    }
-
-    // 3. Check Passive Item Slots
-    if (hoveredItem == null)
-    {
-        int passiveIndex = spawnedPassiveSlots.IndexOf(gc);
-        if (passiveIndex != -1)
-        {
-            hoveredItem = InventoryData.PassiveItemList[passiveIndex];
-        }
-    }
-
-    // Display description (or clear if slot is empty)
-    description.text = hoveredItem != null ? hoveredItem.description : "";
-}
-
-public void onHoverExit()
-{
-    description.text = "";
-}
-
-*/
