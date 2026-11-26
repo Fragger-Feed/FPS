@@ -3207,7 +3207,7 @@ AnimationClip:
   m_HasGenericRootTransform: 1
   m_HasMotionFloatCurves: 0
   m_Events:
-  - time: 0.15
+  - time: 0.11666667
     functionName: MakeReadyToShoot
     data: 
     objectReferenceParameter: {fileID: 0}
