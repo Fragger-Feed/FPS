@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class PipeScript : WeaponScript
 {
+    public GameObject projectilePrefab;
+
     private float cooldown;
 
     public override void PrimaryFire()
@@ -38,6 +40,13 @@ public class PipeScript : WeaponScript
 
     public override void SecondaryFire()
     {
-        Debug.Log("BONK BONK");
+        GameObject projectile = Instantiate(projectilePrefab);
+
+        Vector3 throwDirection = cameraPos.forward * 100;
+        projectile.GetComponent<Rigidbody>().linearVelocity = throwDirection;
+
+        pipe_projectile projectileScript = projectile.GetComponent<pipe_projectile>();
+        projectileScript.damage = data.rangedDamage;
+        /*projectileScript.amountOfBounces*/
     }
 }
