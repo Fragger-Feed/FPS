@@ -20,7 +20,7 @@ public abstract class WeaponScript : MonoBehaviour
 
     protected int mask;
 
-    private PlayerController player;
+    public PlayerController player;
 
     protected virtual void Awake()
     {

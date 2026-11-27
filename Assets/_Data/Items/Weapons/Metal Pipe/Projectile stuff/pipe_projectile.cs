@@ -42,7 +42,12 @@ public class pipe_projectile : MonoBehaviour
     {
         if (other == target)
         {
-            target
+            target = player.gameObject;
+        }
+
+        if (other == player.gameObject && target == player.gameObject)
+        {
+            Destroy(gameObject);
         }
     }
 }
