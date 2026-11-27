@@ -36,7 +36,7 @@ public class Shooter_CopScript : Enemy_Script
             Vector3 finalDirection = awayDirection * 2 + strafeDirection;
             nav.SetDestination(transform.position + finalDirection);
         }
-        else if (Physics.Linecast(transform.position, player.transform.position, ~LayerMask.GetMask("Player")))
+        else if (Physics.Linecast(transform.position, player.transform.position, ~LayerMask.GetMask("Player", "Ignore Raycast")))
         {
             nav.SetDestination(player.transform.position);
         }
@@ -53,7 +53,7 @@ public class Shooter_CopScript : Enemy_Script
 
         float distance = Vector3.Distance(player.transform.position, transform.position);
 
-        bool lineOfSightBroken = Physics.Linecast(transform.position, player.transform.position, ~LayerMask.GetMask("Player"));
+        bool lineOfSightBroken = Physics.Linecast(transform.position, player.transform.position, ~LayerMask.GetMask("Player", "Ignore Raycast"));
 
         if (distance < tooCloseRange || distance > data.attackRange || lineOfSightBroken)
         {

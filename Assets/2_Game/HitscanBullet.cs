@@ -31,7 +31,7 @@ public class HitscanBullet : MonoBehaviour
         Vector3 origin = transform.position;
         Vector3 end = transform.position + transform.forward * distance;
 
-        int layerMask = owner == Owner.Player ? ~LayerMask.GetMask("Player", "Hands") : ~LayerMask.GetMask("Enemy");
+        int layerMask = owner == Owner.Player ? ~LayerMask.GetMask("Player", "Hands", "Ignore Raycast") : ~LayerMask.GetMask("Enemy", "Ignore Raycast");
 
         RaycastHit hit;
         if (Physics.Raycast(origin, transform.forward, out hit, distance, layerMask))

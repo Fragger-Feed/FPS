@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 3920424527276668794}
   - component: {fileID: 1264616630250177456}
   - component: {fileID: 3503760403141598679}
-  - component: {fileID: 7714405842423846426}
   m_Layer: 7
   m_Name: Pipe Model
   m_TagString: Untagged
@@ -114,18 +113,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &7714405842423846426
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 760033494778946149}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eca96f7a41537474f92fd2b7684e2520, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PipeForwarder
 --- !u!1 &6393216546546402596
 GameObject:
   m_ObjectHideFlags: 0
@@ -216,6 +203,8 @@ MonoBehaviour:
   didParry: 0
   hittingTimer: 0
   lastHitTime: 0
+  leftClickBuffer: 0
+  projectilePrefab: {fileID: 7715486180665209818, guid: 0c2f53670fe463146b06c233beeacbf3, type: 3}
 --- !u!95 &2825018635881772043
 Animator:
   serializedVersion: 7

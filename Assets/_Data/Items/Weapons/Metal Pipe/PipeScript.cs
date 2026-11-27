@@ -40,13 +40,20 @@ public class PipeScript : WeaponScript
 
     public override void SecondaryFire()
     {
-        GameObject projectile = Instantiate(projectilePrefab);
+        GameObject projectile = Instantiate(projectilePrefab, transform.position + new Vector3(0, 0.7f, 0), transform.rotation);
 
-        Vector3 throwDirection = cameraPos.forward * 100;
+        Vector3 throwDirection = cameraPos.forward * 80;
         projectile.GetComponent<Rigidbody>().linearVelocity = throwDirection;
 
         pipe_projectile projectileScript = projectile.GetComponent<pipe_projectile>();
         projectileScript.damage = data.rangedDamage;
+        projectileScript.player = player;
         /*projectileScript.amountOfBounces*/
+
+        Collider[] targets = Physics.OverlapBox(cameraPos.position + cameraPos.rotation * new Vector3(0, 0, 25), new Vector3(3, 3, 50), cameraPos.rotation, LayerMask.GetMask("Enemy"));
+        if (targets.Length > 0)
+        {
+            projectileScript.target = targets[0].gameObject;
+        }
     }
 }

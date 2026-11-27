@@ -8,6 +8,8 @@ public class pipe_projectile : MonoBehaviour
     public int amountOfBounces;
     public GameObject target;
 
+    public PlayerController player;
+
     private Rigidbody rb;
 
     private void Start()
@@ -17,10 +19,12 @@ public class pipe_projectile : MonoBehaviour
 
     private void Update()
     {
-        Vector3 direction = (target.transform.position - transform.position).normalized;
+        Vector3 direction = Vector3.zero;
+        if (target != null)
+            direction = (target.transform.position - transform.position).normalized;
 
         Vector3 velocity = rb.linearVelocity;
-        Vector3 targetVelocity = direction * 10;
+        Vector3 targetVelocity = direction * 80;
         Vector3 newVelocity = Vector3.MoveTowards(new Vector3(velocity.x, velocity.y, velocity.z), new Vector3(targetVelocity.x, targetVelocity.y, targetVelocity.z), speed * Time.deltaTime);
 
         velocity.x = newVelocity.x;
@@ -29,6 +33,16 @@ public class pipe_projectile : MonoBehaviour
 
         Vector3.Max(velocity, new Vector3(100, 100, 100));
 
+        print(velocity);
+
         rb.linearVelocity = velocity;
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other == target)
+        {
+            target
+        }
     }
 }
