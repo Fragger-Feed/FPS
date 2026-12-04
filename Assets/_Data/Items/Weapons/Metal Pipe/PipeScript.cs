@@ -1,3 +1,4 @@
+using System.Data;
 using UnityEngine;
 
 public class PipeScript : WeaponScript
@@ -40,13 +41,18 @@ public class PipeScript : WeaponScript
 
     public override void SecondaryFire()
     {
-        GameObject projectile = Instantiate(projectilePrefab, transform.position + new Vector3(0, 0.7f, 0), transform.rotation);
+        weaponAnimator.SetTrigger("Throw");
+    }
 
-        Vector3 throwDirection = cameraPos.forward * 80;
+    public void ThrowThePipe()
+    {
+        GameObject projectile = Instantiate(projectilePrefab, transform.position + new Vector3(0, 0.7f, 0), cameraPos.rotation);
+
+        Vector3 throwDirection = cameraPos.forward * 50;
         projectile.GetComponent<Rigidbody>().linearVelocity = throwDirection;
 
         pipe_projectile projectileScript = projectile.GetComponent<pipe_projectile>();
-        projectileScript.damage = data.rangedDamage;
+        projectileScript.damage = CalculateCritDamage(data.rangedDamage);
         projectileScript.player = player;
         /*projectileScript.amountOfBounces*/
 
@@ -55,5 +61,16 @@ public class PipeScript : WeaponScript
         {
             projectileScript.target = targets[0].gameObject;
         }
+        else
+        {
+            GameObject emptyTargey = new GameObject("EmptyTarget");
+            emptyTargey.transform.position = cameraPos.position + cameraPos.forward * 25;
+            emptyTargey.AddComponent<BoxCollider>().isTrigger = true;
+
+            projectileScript.target = emptyTargey;
+
+            Destroy(emptyTargey, 10);
+        }
+        gameObject.SetActive(false);
     }
 }

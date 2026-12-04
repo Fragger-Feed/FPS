@@ -1,5 +1,37 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6039304176799777267
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1870383010851789528}
+  m_Layer: 2
+  m_Name: UnityGovno
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1870383010851789528
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6039304176799777267}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.6078439, y: 0.36128354, z: -0.3612836, w: 0.6078439}
+  m_LocalPosition: {x: 0.10286388, y: -0.061141968, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3973285775385301603}
+  m_Father: {fileID: 1011379670321604132}
+  m_LocalEulerAnglesHint: {x: -28.548, y: 90, z: -90}
 --- !u!1 &7715486180665209818
 GameObject:
   m_ObjectHideFlags: 0
@@ -33,7 +65,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 3973285775385301603}
+  - {fileID: 1870383010851789528}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &7075973850252076485
@@ -118,10 +150,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cbdfdaadef972d9489cc8d0cfba71a25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::pipe_projectile
-  speed: 300
+  speed: 400
   damage: 0
   amountOfBounces: 0
   target: {fileID: 0}
+  player: {fileID: 0}
 --- !u!1 &8779913494486167716
 GameObject:
   m_ObjectHideFlags: 0
@@ -148,13 +181,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8779913494486167716}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.69838893, y: -0, z: -0, w: 0.7157185}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 54.96328, y: 54.963284, z: 54.963284}
+  m_LocalScale: {x: 54.96328, y: 54.963287, z: 54.963287}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1011379670321604132}
-  m_LocalEulerAnglesHint: {x: -88.596, y: 0, z: 0}
+  m_Father: {fileID: 1870383010851789528}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4447032258449873861
 MeshFilter:
   m_ObjectHideFlags: 0
