@@ -1,5 +1,5 @@
+using System.Collections.Generic;
 using UnityEngine;
-using static UnityEditor.Experimental.GraphView.GraphView;
 
 public class pipe_projectile : MonoBehaviour
 {
@@ -13,6 +13,8 @@ public class pipe_projectile : MonoBehaviour
     private Rigidbody rb;
 
     private float flyTime;
+
+    private List<Collider> alreadyHit = new List<Collider>();
 
     private void Start()
     {
@@ -43,34 +45,73 @@ public class pipe_projectile : MonoBehaviour
         velocity.x = newVelocity.x;
         velocity.y = newVelocity.y;
         velocity.z = newVelocity.z;
-
-        Vector3.Max(velocity, new Vector3(80, 80, 80));
+        /*
+                Vector3.Max(velocity, new Vector3(80, 80, 80));*/
 
         rb.linearVelocity = velocity;
     }
 
+    private void OnCollisionEnter(Collision collision)
+    {
+    }
+
     private void OnTriggerEnter(Collider other)
     {
-        EntityStates entity = other.GetComponent<EntityStates>();
+        if (other.gameObject == player.gameObject && target == player.gameObject)
+        {
+            player.playerInventory.currentWeapon.gameObject.SetActive(true);
+            Destroy(gameObject);
+        }
 
-        if (entity != null)
+        if (other.gameObject.name == "EmptyTarget") target = player.gameObject;
+
+        EntityStates entity = other.GetComponentInParent<EntityStates>();
+
+        if (entity == null) return;
+
+        if (!alreadyHit.Contains(other))
         {
             entity.Damage(false, damage, null);
         }
 
         if (other.gameObject == target)
         {
-            if (amountOfBouncesLeft > 0)
+            alreadyHit.Add(other);
+
+            Collider next = amountOfBouncesLeft > 0 ? FindClosest() : null;
+
+            if (next != null)
             {
+                target = next.gameObject;
+                amountOfBouncesLeft--;
             }
-
-            target = player.gameObject;
+            else
+            {
+                target = player.gameObject;
+            }
         }
+    }
 
-        if (other.gameObject == player.gameObject && target == player.gameObject)
+    private Collider FindClosest()
+    {
+        Collider[] hits = new Collider[20];
+
+        int count = Physics.OverlapSphereNonAlloc(transform.position, 50, hits, LayerMask.GetMask("Enemy"));
+
+        Collider closest = null;
+        float closestDistance = float.MaxValue;
+
+        for (int i = 0; i < count; i++)
         {
-            player.playerInventory.currentWeapon.gameObject.SetActive(true);
-            Destroy(gameObject);
+            if (alreadyHit.Contains(hits[i])) ;
+
+            float distance = Vector3.Distance(transform.position, hits[i].transform.position);
+            if (distance < closestDistance && !alreadyHit.Contains(hits[i]))
+            {
+                closestDistance = distance;
+                closest = hits[i];
+            }
         }
+        return closest;
     }
 }

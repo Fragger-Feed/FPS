@@ -152,7 +152,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::pipe_projectile
   speed: 400
   damage: 0
-  amountOfBounces: 0
+  amountOfBouncesLeft: 3
   target: {fileID: 0}
   player: {fileID: 0}
 --- !u!1 &8779913494486167716
