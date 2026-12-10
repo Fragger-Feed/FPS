@@ -29,6 +29,7 @@ public class PlayerPhysics : MonoBehaviour
     private float playerFeet;
     public float coyoteTime = 0.1f;
     public Vector3 groundNormal;
+    public Vector3 lastStableGround;
 
     // === UPDATE ===
     // = Update =
@@ -86,8 +87,20 @@ public class PlayerPhysics : MonoBehaviour
     // Ground
     private void groundCheck()
     {
+        RaycastHit hit;
+        if (Physics.Raycast(transform.position, Vector3.down, out hit, 3))
+        {
+            if (hit.collider.gameObject.tag == "Teleport hazard")
+            {
+                PlayerC.RigidBodyC.position = lastStableGround;
+                PlayerC.playerState.TakeDamage(10);
+                return;
+            }
+        }
+
         if (Physics.CheckBox(transform.position + gcOffset, gcSize, new Quaternion(0, 0, 0, 0), enemieAndGround))
         {
+            lastStableGround = transform.position;
             coyoteTime = 0.2f;
             PlayerC.playerMovement.isJumping = false;
             grounded = true;

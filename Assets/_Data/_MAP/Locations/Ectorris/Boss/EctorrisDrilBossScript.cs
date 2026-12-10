@@ -1,13 +1,16 @@
+using System;
 using UnityEngine;
+using UnityEngine.UI;
 
-public class EctorrisDrilBossScript : MonoBehaviour
+public class EctorrisDrilBossScript : Enemy_Script
 {
-    [SerializeField] private PlayerController player;
+    [SerializeField] private Slider bossHealthBar;
 
     private void OnTriggerEnter(Collider other)
     {
         if (other.gameObject == player.gameObject)
         {
+            bossHealthBar.enabled = true;
         }
     }
 }
