@@ -1,5 +1,6 @@
 ﻿using System;
 using UnityEngine;
+using UnityEngine.Events;
 using static Enemy_Script;
 
 public class EntityStates : MonoBehaviour
@@ -13,6 +14,8 @@ public class EntityStates : MonoBehaviour
     private Enemy_DataScript enemyData;
 
     public WeaponScript lastHitBy;
+
+    private UnityEvent<float> tookDamage;
 
     private void Awake()
     {
@@ -28,6 +31,7 @@ public class EntityStates : MonoBehaviour
 
     public void Damage(bool melee, float damage, WeaponScript weapon)
     {
+        tookDamage.Invoke(currentHealth);
         print($"took {damage} damage");
         if (weapon != null)
             lastHitBy = weapon;
