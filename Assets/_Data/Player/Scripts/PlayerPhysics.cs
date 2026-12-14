@@ -42,6 +42,12 @@ public class PlayerPhysics : MonoBehaviour
             groundCheck();
             slopeCheck();
             if (stickTimer <= 0) { StickToTheGround(ground); }
+            if (transform.position.y < -50)
+            {
+                PlayerC.RigidBodyC.position = lastStableGround;
+                PlayerC.playerState.TakeDamage(10);
+                return;
+            }
         }
     }
 

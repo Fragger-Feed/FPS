@@ -1,7 +1,7 @@
 using System.Net;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.UIElements;
+using UnityEngine.UI;
 
 public abstract class Enemy_Script : MonoBehaviour
 {
@@ -11,6 +11,7 @@ public abstract class Enemy_Script : MonoBehaviour
     public Animator animator;
 
     public EntityStates state;
+    public Slider bossHealthBar;
 
     public float cooldownTimer = 0f;
     public float stunTimer;
@@ -21,6 +22,7 @@ public abstract class Enemy_Script : MonoBehaviour
     public bool alreadyDamaged;
 
     public bool canMove = true;
+    public bool displayBossBar;
 
     public enum EnemyState
     {
@@ -39,7 +41,7 @@ public abstract class Enemy_Script : MonoBehaviour
         state = GetComponent<EntityStates>();
         nav = GetComponent<NavMeshAgent>();
         player = FindFirstObjectByType<PlayerController>();
-
+        bossHealthBar = GameObject.Find("BossHealthBar").GetComponent<Slider>();
         if (nav != null)
         {
             nav.acceleration = data.Acceleration;
@@ -136,6 +138,18 @@ public abstract class Enemy_Script : MonoBehaviour
             animator.SetBool("Stunned", false);
             currentState = EnemyState.Move;
         }
+    }
+
+    public void EbableOrDissableBossBar(bool display)
+    {
+        bossHealthBar.transform.GetChild(0).gameObject.SetActive(display);
+        bossHealthBar.transform.GetChild(1).gameObject.SetActive(display);
+        displayBossBar = display;
+    }
+
+    public void UpdateBossBar()
+    {
+        bossHealthBar.value = state.currentHealth;
     }
 
     private void SwitchCanMove()

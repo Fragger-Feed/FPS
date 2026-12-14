@@ -6,7 +6,7 @@ using static Enemy_Script;
 public class EntityStates : MonoBehaviour
 {
     private int maxHealth;
-    [SerializeField] private float currentHealth;
+    public float currentHealth;
 
     public bool IsDead => currentHealth <= 0;
 
@@ -14,8 +14,6 @@ public class EntityStates : MonoBehaviour
     private Enemy_DataScript enemyData;
 
     public WeaponScript lastHitBy;
-
-    private UnityEvent<float> tookDamage;
 
     private void Awake()
     {
@@ -31,7 +29,6 @@ public class EntityStates : MonoBehaviour
 
     public void Damage(bool melee, float damage, WeaponScript weapon)
     {
-        tookDamage.Invoke(currentHealth);
         print($"took {damage} damage");
         if (weapon != null)
             lastHitBy = weapon;
@@ -55,6 +52,8 @@ public class EntityStates : MonoBehaviour
             enemyScript.currentState = EnemyState.Dead;
             Die();
         }
+        if (enemyScript.displayBossBar)
+            enemyScript.UpdateBossBar();
     }
 
     public void Die()
